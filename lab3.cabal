@@ -13,4 +13,10 @@ common shared
 library
   import:          shared
   hs-source-dirs:  src
-  exposed-modules: Interpolation
+  exposed-modules: Interpolation, Stream
+
+executable lab3
+  import:         shared
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:  lab3
