@@ -1,0 +1,16 @@
+cabal-version: 3.0
+name:          lab3
+version:       0.1.0.0
+synopsis:      Streaming interpolation on a fixed output grid
+build-type:    Simple
+extra-source-files: README.md, vmat5py/*.txt
+
+common shared
+  default-language: Haskell2010
+  ghc-options:      -Wall
+  build-depends:    base >=4.16 && <5
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules: Interpolation
