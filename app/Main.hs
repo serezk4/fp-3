@@ -25,11 +25,11 @@ parseArgs :: [String] -> Either String ([Method], Double, Int)
 parseArgs = parse [] Nothing Nothing
   where
     parse methods h n [] = do
-      step <- maybe (Left "Укажите --step") Right h
+      spacing <- maybe (Left "Укажите --step") Right h
       case (methods, n) of
         ([], _) -> Left "Выберите метод интерполяции"
         (_, Nothing) | any (/= Linear) methods -> Left "Для многочленов укажите -n"
-        _ -> Right (nub (reverse methods), step, fromMaybe 2 n)
+        _ -> Right (nub (reverse methods), spacing, fromMaybe 2 n)
     parse methods Nothing n ("--step" : value : rest)
       | Just h <- number value, h > 0 = parse methods (Just h) n rest
       | otherwise = Left "--step должен быть положительным конечным числом"
@@ -85,12 +85,14 @@ output :: Window -> [Point] -> IO ()
 output window = mapM_ printPoint
   where
     label = map toLower (show (method window))
+    format = formatNumber (step window)
     printPoint (x, y) = putStrLn (label ++ ": " ++ format x ++ " " ++ format y)
 
-format :: Double -> String
-format 0 = "0"
-format x
+formatNumber :: Double -> Double -> String
+formatNumber _ 0 = "0"
+formatNumber h x
   | abs x < 1e-4 || abs x >= 1e15 = show x
   | otherwise = dropWhileEnd (== '.') (dropWhileEnd (== '0') decimal)
   where
-    decimal = showFFloat (Just 14) x ""
+    precision = if h < 1e-13 then Nothing else Just 14
+    decimal = showFFloat precision x ""

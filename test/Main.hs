@@ -51,6 +51,14 @@ main = hspec $ do
     it "keeps one grid across windows without appending an off-grid endpoint" $ do
       rows <- run (allArgs "3" "0.7") "0 0\n1 1\n2 2\n3 3\n4 4\n"
       forM_ methods $ \m -> checkPoints rows m [(x, x) | x <- [0, 0.7, 1.4, 2.1, 2.8, 3.5]]
+    it "includes a decimal endpoint far from the origin" $ do
+      rows <- run ["--linear", "--step", "0.1"] "1000 0\n1000.3 3\n"
+      checkPoints rows "linear" [(1000, 0), (1000.1, 1), (1000.2, 2), (1000.3, 3)]
+    it "preserves distinct coordinates for a very small step" $ do
+      rows <- run ["--linear", "--step", "1e-15"] "1 1\n1.000000000000003 2\n"
+      let xs = map fst (pointsFor rows "linear")
+      length xs `shouldBe` 4
+      and (zipWith (<) xs (drop 1 xs)) `shouldBe` True
     it "drops the oldest node before computing the next interval" $
       run ["--lagrange", "-n", "3", "--step", "0.5"] "0 0\n1 1\n2 8\n3 27\n"
         `shouldReturn` ["lagrange: 0 0", "lagrange: 0.5 -0.25", "lagrange: 1 1", "lagrange: 1.5 3", "lagrange: 2 8", "lagrange: 2.5 16", "lagrange: 3 27"]

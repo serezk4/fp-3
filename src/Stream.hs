@@ -2,6 +2,7 @@ module Stream
   ( Method (..),
     Window,
     method,
+    step,
     start,
     advance,
     finish,
@@ -34,7 +35,9 @@ advance p window
   where
     n = size window
     previous = nodes window
-    points = drop (length previous + 1 - n) previous ++ [p]
+    points
+      | length previous == n = drop 1 previous ++ [p]
+      | otherwise = previous ++ [p]
     updated = window {nodes = points}
 
 finish :: Window -> [Point]
@@ -49,9 +52,12 @@ emit window ((bound, _) : _) =
   (window {next = end + 1}, [(x, f x) | x <- grid])
   where
     f = interpolate (method window) (nodes window)
-    ticks = (bound - origin window) / step window
-    end = floor (ticks + min 0.25 (1e-14 * max 1 ticks))
-    grid = [min bound (origin window + fromInteger k * step window) | k <- [next window .. end]]
+    x0 = origin window
+    h = step window
+    ticks = (bound - x0) / h
+    tolerance = min 0.25 (1e-15 * max (abs x0) (abs bound) / h)
+    end = floor (ticks + tolerance)
+    grid = [min bound (x0 + fromInteger k * h) | k <- [next window .. end]]
 emit window [] = (window, [])
 
 interpolate :: Method -> [Point] -> Double -> Double
