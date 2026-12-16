@@ -1,0 +1,10 @@
+dist-newstyle/
+dist/
+cabal.project.local*
+.ghc.environment.*
+*.hi
+*.o
+.DS_Store
+.idea/
+.vscode/
+*~
