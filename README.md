@@ -20,6 +20,7 @@
 cabal build all
 cabal run lab3 -- --linear --step 0.7
 cabal run lab3 -- --linear --newton -n 4 --step 0.5 < vmat5py/poly_data.txt
+cabal run -v0 lab3 -- --finite -n 4 --step 0.5 < vmat5py/poly_data.txt
 ```
 
 В интерактивном режиме вводим по одной паре `x y` на строку. Подходят пробелы, табуляция и `;`. Пустые строки пропускаются. Для завершения ввода в терминале нажимаем Ctrl+D на пустой строке.
